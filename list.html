@@ -1,0 +1,12 @@
+<h1>Todo リスト</h1>
+
+<ul>
+    {{range .}}
+    <li>{{.ID}}・・・{{.Title}}</li>
+    {{end}}
+</ul>
+
+<form method="POST" action="/add">
+    <input type="text" name="title">
+    <button type="submit">追加</button>
+</form>
