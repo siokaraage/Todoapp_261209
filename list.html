@@ -2,7 +2,17 @@
 
 <ul>
     {{range .}}
-    <li>{{.ID}}・・・{{.Title}}</li>
+    <li>
+        {{.ID}}・・・ {{if .Done}}
+        <s>{{.Title}}</s>
+        {{else}}
+        {{.Title}}
+        {{end}}
+        <form method="POST" action="/toggle">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button type="submit">完了</button>
+        </form>
+    </li>
     {{end}}
 </ul>
 

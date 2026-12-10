@@ -4,6 +4,7 @@ import (
 	"html/template"
 	"log"
 	"net/http"
+	"strconv"
 )
 
 type Todo struct {
@@ -21,14 +22,32 @@ func listHandler(w http.ResponseWriter, r *http.Request) {
 
 func saveHandler(w http.ResponseWriter, r *http.Request) {
 	title := r.FormValue("title")
-	if title =="" {
+	if title == "" {
 		return
 	}
-	if title != ""{
-	nextID = nextID + 1
-	todos = append(todos, Todo{Title:title, ID: nextID})
+	if title != "" {
+		nextID = nextID + 1
+		todos = append(todos, Todo{Title: title, ID: nextID})
 	}
-	http.Redirect(w, r,"/", http.StatusFound)
+	http.Redirect(w, r, "/", http.StatusFound)
+}
+
+func toggleHandler(w http.ResponseWriter, r *http.Request) {
+	id := r.FormValue("id")
+	if id != "" {
+		n, err := strconv.Atoi(id)
+		if err != nil {
+			http.Redirect(w, r, "/", http.StatusFound)
+			return
+		}
+		for i := range todos {
+			if todos[i].ID == n {
+				todos[i].Done = !todos[i].Done
+			}
+		}
+		http.Redirect(w, r, "/", http.StatusFound)
+		return
+	}
 }
 
 var templates = template.Must(template.ParseFiles("list.html"))
@@ -43,5 +62,6 @@ func renderTemplate(w http.ResponseWriter, tmpl string, todos []Todo) {
 func main() {
 	http.HandleFunc("/", listHandler)
 	http.HandleFunc("/add", saveHandler)
+	http.HandleFunc("/toggle", toggleHandler)
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
